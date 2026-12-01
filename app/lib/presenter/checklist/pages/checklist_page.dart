@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -130,8 +132,7 @@ class _ChecklistPageState extends State<ChecklistPage> {
                                             final canRegister = item.canRegisterAt(DateTime.now());
                                             final registered = item.isRegisteredToday(DateTime.now());
                                             if (registered || canRegister) {
-                                              // ignore: discarded_futures
-                                              context.push('/check/${item.id}');
+                                              unawaited(context.push('/check/${item.id}'));
                                             } else {
                                               final reason = item.registerBlockReason(DateTime.now());
                                               if (reason != null) {

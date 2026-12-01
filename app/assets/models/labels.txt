@@ -1,0 +1,22 @@
+Chave
+Carteira
+Celular
+Mochila
+Porta
+Fogão
+Janela
+Torneira
+Carregador
+Guarda-chuva
+Remédio
+Ferro de passar
+Óculos
+Fones
+Relógio
+Notebook
+Bolsa
+Chave de carro
+Garrafa de água
+Casaco
+Cadeado
+Coleira

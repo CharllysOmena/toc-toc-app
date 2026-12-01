@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -34,8 +35,7 @@ class _CheckPageState extends State<CheckPage> {
   void initState() {
     super.initState();
     _cameraService = GetIt.I<CameraService>();
-    // ignore: discarded_futures
-    _initCamera();
+    unawaited(_initCamera());
   }
 
   Future<void> _initCamera() async {
@@ -49,8 +49,7 @@ class _CheckPageState extends State<CheckPage> {
 
   @override
   void dispose() {
-    // ignore: discarded_futures
-    _cameraService.dispose();
+    unawaited(_cameraService.dispose());
     super.dispose();
   }
 
@@ -141,7 +140,6 @@ class _CheckPageState extends State<CheckPage> {
                       child: AppCta(
                         label: 'Registrar',
                         onPressed: () async {
-                          // ignore: discarded_futures
                           final photo = await _cameraService.takePicture();
                           if (context.mounted) {
                             context.read<CheckBloc>().add(
@@ -186,8 +184,7 @@ class _CheckPageState extends State<CheckPage> {
                         width: double.infinity,
                         child: OutlinedButton.icon(
                           onPressed: () {
-                            // ignore: discarded_futures
-                            showDialog(
+                            unawaited(showDialog(
                               context: context,
                               builder: (context) => Dialog(
                                 child: ClipRRect(
@@ -198,7 +195,7 @@ class _CheckPageState extends State<CheckPage> {
                                   ),
                                 ),
                               ),
-                            );
+                            ));
                           },
                           icon: const Icon(Icons.photo_outlined, size: 18),
                           label: const Text('Ver foto'),
