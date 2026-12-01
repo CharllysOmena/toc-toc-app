@@ -15,6 +15,7 @@ A daily checklist for the things you always second-guess (*did I lock the door? 
 ![AI](https://img.shields.io/badge/AI-YOLO--World%20%28LiteRT%29-3E7C6C)
 ![Tests](https://img.shields.io/badge/tests-24%20passing-3E7C6C)
 ![Analyzer](https://img.shields.io/badge/flutter%20analyze-0%20issues-3E7C6C)
+![Research](https://img.shields.io/badge/research-model%20stealing-B3492E)
 
 <img src="docs/screenshots/banner.png" alt="Toc Toc — checklist, photo check and monthly history" width="100%">
 
@@ -30,6 +31,30 @@ Toc Toc turns these actions into a **conscious, recorded moment**:
 - **Proof instead of memory.** To register, you take a photo. A **YOLO-World** model running **on the device** (LiteRT) looks for the chosen object (key, wallet, stove, door…) in the image. No server, no upload: the photo never leaves the phone.
 - **AI helps, it does not block.** If the model does not find the object, you can **confirm manually**. The history distinguishes automatic confirmations (✓) from manual ones (✎).
 - **Peace of mind you can see.** A monthly calendar per item shows on which days the check happened.
+
+> [!IMPORTANT]
+> **Toc Toc is also a security research testbed.** Besides being a product, the app was built to study **model stealing attacks and defenses** for on-device AI. This version is the **undefended baseline**: the model ships inside the app with no protection at all. See [Security research: model stealing](#security-research-model-stealing).
+
+## Security research: model stealing
+
+Running the model on the device is what keeps the user's photos private, but it also hands the model itself to anyone who installs the app. Toc Toc was designed to explore this trade-off, an area of personal research interest.
+
+**Current state: undefended baseline.** In this version, the model is completely exposed:
+
+- `yoloworld.tflite` (≈25 MB) is bundled as a regular Flutter asset. In the release APK it sits at `assets/flutter_assets/assets/models/yoloworld.tflite` and is **byte-for-byte identical** to the file in this repository: no encryption, no obfuscation, no integrity check.
+- `labels.txt` ships next to it in plain text, revealing the 22 classes and their output indices.
+- Pre/post-processing (416×416 letterbox, scales, thresholds, NMS) lives in readable Dart code, so a copied model can be reused as-is.
+
+This is intentional: an undefended baseline is the reference point against which each defense is measured.
+
+**Roadmap**
+
+1. **Baseline (this version):** document the attack surface of a model shipped without defenses.
+2. **Extraction study:** a companion project (currently in a private repository) documents how the model can be retrieved when no defenses are in place.
+3. **Defenses, one at a time:** add protection layers to the app (for example, asset encryption, obfuscation, runtime integrity checks, hardware-backed key storage, model watermarking), each paired with documentation of how it can be bypassed and at what cost to the attacker.
+4. **Academic use:** consolidate the defense-versus-attack results as material for future master's research.
+
+The guiding premise: there is currently **no catalogued method that fully protects a model running on a user's device**. Known defenses raise the cost of extraction or help prove ownership afterwards, but none prevents it entirely. The goal of this project is to measure *how much* each layer actually helps.
 
 ## Gallery
 
@@ -217,6 +242,7 @@ flutter test
 
 ## Next steps
 
+- First defense layer for the on-device model, with its bypass documented (see [Security research](#security-research-model-stealing)).
 - Material localization (`flutter_localizations`) so system widgets such as the time picker use Portuguese and the 24-hour clock.
 - Undo/confirmation also when deleting from the action menu (today only swipe-to-delete asks for confirmation).
 - Move the remaining `GetIt` lookups out of widgets (`WelcomePage`, `HistoryPage`, `CheckPage`) and into route builders.

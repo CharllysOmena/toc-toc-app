@@ -15,6 +15,7 @@ Um checklist diário para aquilo que você sempre fica na dúvida (*tranquei a p
 ![IA](https://img.shields.io/badge/IA-YOLO--World%20%28LiteRT%29-3E7C6C)
 ![Testes](https://img.shields.io/badge/testes-24%20passando-3E7C6C)
 ![Analyzer](https://img.shields.io/badge/flutter%20analyze-0%20issues-3E7C6C)
+![Pesquisa](https://img.shields.io/badge/pesquisa-model%20stealing-B3492E)
 
 <img src="docs/screenshots/banner.png" alt="Toc Toc — checklist, conferência por foto e histórico mensal" width="100%">
 
@@ -30,6 +31,30 @@ O Toc Toc transforma essas ações em um **momento consciente e registrado**:
 - **Prova em vez de memória.** Para registrar, você tira uma foto. Um modelo **YOLO-World** rodando **no aparelho** (LiteRT) procura na imagem o objeto escolhido (chave, carteira, fogão, porta…). Sem servidor, sem upload: a foto nunca sai do celular.
 - **A IA ajuda, não trava.** Se o modelo não encontrar o objeto, você pode **confirmar manualmente**. O histórico diferencia confirmações automáticas (✓) das manuais (✎).
 - **Tranquilidade visível.** Um calendário mensal por item mostra em quais dias a conferência aconteceu.
+
+> [!IMPORTANT]
+> **O Toc Toc também é um laboratório de pesquisa em segurança.** Além de produto, o app foi construído para estudar **ataques de model stealing (roubo de modelo) e suas defesas** em IA on-device. Esta versão é a **linha de base sem defesas**: o modelo vai dentro do app sem nenhuma proteção. Veja [Pesquisa em segurança: model stealing](#pesquisa-em-segurança-model-stealing).
+
+## Pesquisa em segurança: model stealing
+
+Rodar o modelo no aparelho é o que mantém as fotos do usuário privadas, mas também entrega o próprio modelo a qualquer pessoa que instale o app. O Toc Toc foi pensado para explorar esse trade-off, uma área de interesse pessoal de pesquisa.
+
+**Estado atual: linha de base sem defesas.** Nesta versão, o modelo está totalmente exposto:
+
+- `yoloworld.tflite` (≈25 MB) é empacotado como um asset comum do Flutter. No APK de release ele fica em `assets/flutter_assets/assets/models/yoloworld.tflite` e é **idêntico byte a byte** ao arquivo deste repositório: sem criptografia, sem ofuscação, sem verificação de integridade.
+- `labels.txt` vai junto em texto puro, revelando as 22 classes e seus índices de saída.
+- O pré e o pós-processamento (letterbox 416×416, escalas, limiares, NMS) estão em código Dart legível, então um modelo copiado pode ser reutilizado como está.
+
+Isso é intencional: uma linha de base sem defesas é o ponto de referência contra o qual cada defesa é medida.
+
+**Roadmap**
+
+1. **Linha de base (esta versão):** documentar a superfície de ataque de um modelo distribuído sem defesas.
+2. **Estudo de extração:** um projeto complementar (por enquanto em repositório privado) documenta como o modelo pode ser retirado quando não há defesas.
+3. **Defesas, uma de cada vez:** adicionar camadas de proteção ao app (por exemplo, criptografia do asset, ofuscação, verificação de integridade em runtime, armazenamento de chaves em hardware, watermarking do modelo), cada uma acompanhada da documentação de como pode ser contornada e a que custo para o atacante.
+4. **Uso acadêmico:** consolidar os resultados de defesa versus ataque como material para um futuro mestrado.
+
+A premissa que guia o projeto: hoje **não existe catalogado nenhum método que proteja 100% um modelo rodando no aparelho do usuário**. As defesas conhecidas aumentam o custo da extração ou ajudam a provar a autoria depois, mas nenhuma a impede por completo. O objetivo deste projeto é medir *o quanto* cada camada realmente ajuda.
 
 ## Galeria
 
@@ -217,6 +242,7 @@ flutter test
 
 ## Próximos passos
 
+- Primeira camada de defesa do modelo on-device, com a forma de contorná-la documentada (veja [Pesquisa em segurança](#pesquisa-em-segurança-model-stealing)).
 - Localização do Material (`flutter_localizations`) para que widgets do sistema, como o seletor de horário, fiquem em português e no relógio de 24 h.
 - Desfazer/confirmação também ao excluir pelo menu de ações (hoje só o deslizar pede confirmação).
 - Tirar os acessos ao `GetIt` que ainda estão em widgets (`WelcomePage`, `HistoryPage`, `CheckPage`) e levá-los para os builders de rota.
